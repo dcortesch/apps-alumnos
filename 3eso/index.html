@@ -1858,7 +1858,7 @@ APP.courses=[['b1','Básico 1.º','Lo esencial de 1.º · todas las unidades','#
 APP.init=async()=>{let d=null;try{d=await VAULT.open('./','t3-token')}catch(e){}
  if(!d){document.getElementById('app').innerHTML='<section class="band endb"><div class="card end" style="--c:#7c2d12"><p class="tag">Moto-Mates · 3.º ESO</p><h2>¡Hola!</h2><p class="lt">Abre la aplicación con <b>tu enlace personal</b>, el que te ha enviado tu profe David por iPasen.</p></div></section>';throw new Error('sin enlace')}
  window.TM_D=d;TM_apply(d);if(d.cr)APP.crono=true;APP.afterHome=api=>TM_button(d.id,api);APP.afterCover=api=>TM_button(d.id,api);
- APP.name=d.f;APP.fullName=d.f;APP.photo='';APP.group=d.g||'3.º ESO';if(d.s)APP.courses.push(['sa','Mi ruta de 3.º','La ruta de Saray, a su ritmo','#db2777']);if(d.r)APP.courses.push(['rx','Retos +','Un paso más en cada unidad','#16a34a']);let c=T3_course();if(!APP.courses.some(x=>x[0]===c))c='t3';
+ APP.name=d.f;APP.fullName=d.f;APP.photo=d.p||'';APP.group=d.g||'3.º ESO';if(d.s)APP.courses.push(['sa','Mi ruta de 3.º','La ruta de Saray, a su ritmo','#db2777']);if(d.r)APP.courses.push(['rx','Retos +','Un paso más en cada unidad','#16a34a']);let c=T3_course();if(!APP.courses.some(x=>x[0]===c))c='t3';
  APP.key='3eso-'+d.id+'-'+c;await T3_setup(c,d.id,d.t);if(d.b==='enfi'){Object.assign(APP.txt,TXT_EN);APP.lang='en';APP.sub='Moto-Mates · Maths 3.º ESO · English + Español + Suomi';try{if(localStorage.getItem('bil-en')===null)localStorage.setItem('bil-en','1')}catch(e){}}if(d.b==='en'||d.b==='enfi')setTimeout(()=>BILEN.init(),300);if(d.b==='enfi')setTimeout(()=>BILFI.init(),400);document.title=d.f+' · Moto-Mates';};
 </script>
 <script>
