@@ -54,7 +54,7 @@ const card=a=>{const ini=a.full.split(' ').slice(0,2).map(w=>w[0]).join('');retu
   document.getElementById('h1').textContent=d.t;document.getElementById('h2').textContent=d.s;document.title='Moto-Mates · '+d.t;
   let cfg='';if(d.cfg){try{const c=await fetch(d.cfg[0]+'/config.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json());cfg=`<p class="cfg">🔓 Unidades abiertas · ${d.cfg[1]}: <b>${c.desbloqueadas}</b></p>`}catch(e){}}
   const G=d.g;const SK='lz-cur-'+DIR;let cur=G.length>1?-1:0;try{const s=sessionStorage.getItem(SK);if(s!==null&&G[+s])cur=+s}catch(e){}
-  const icoG=g=>{const ph=g.items.filter(a=>a.photo).slice(0,3);return ph.length?`<span class="gph">${ph.map(a=>`<img src="${a.photo}" alt="">`).join('')}</span>`:`<span class="gem">${(g.items.map(a=>a.em).filter(Boolean).slice(0,4).join(''))||'🧮'}</span>`};
+  const icoG=g=>{const ph=(g.ph||[]).length?g.ph.map(p=>({photo:p})):g.items.filter(a=>a.photo).slice(0,3);return ph.length?`<span class="gph">${ph.map(a=>`<img src="${a.photo}" alt="">`).join('')}</span>`:`<span class="gem">${(g.items.map(a=>a.em).filter(Boolean).slice(0,4).join(''))||'🧮'}</span>`};
   const show=()=>{try{sessionStorage.setItem(SK,cur)}catch(e){}
    if(cur<0){M.innerHTML=`${cfg}<div class="tools"><input id="q" type="search" placeholder="🔍 Busca un alumno en todos los cursos…" autocomplete="off"></div><div id="L"><div class="cursos">${G.map((g,i)=>`<button class="curso" data-i="${i}">${icoG(g)}<b>${esc(g.n)}</b><span>${g.items.length} ${g.n==='Pruebas'?'apps':'alumnos'}</span></button>`).join('')}</div></div>`;
     const Q=document.getElementById('q'),L=document.getElementById('L'),home=L.innerHTML;
