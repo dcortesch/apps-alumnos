@@ -1865,6 +1865,8 @@ APP.init=async()=>{let d=null;try{d=await VAULT.open('./','t3-token')}catch(e){}
 // ===== Motor de la aplicación (interfaz) =====
 function BOOT(){
 const A=window.APP, S=A.sessions, L=A.txt, $=s=>document.querySelector(s), app=$('#app');
+// botón para volver a la lista de alumnos (si se abrió desde un lanzador)
+try{const lm=location.hash.match(/[#&]l=([\w-]+)/);if(lm)sessionStorage.setItem('mm-lanz',lm[1]);const lz=sessionStorage.getItem('mm-lanz');if(lz&&!document.getElementById('mmlz')){const b=document.createElement('a');b.id='mmlz';b.href=lz==='raiz'?'../':'../'+lz+'/';b.textContent='👥 Lista';b.setAttribute('aria-label','Volver a la lista de alumnos');b.style.cssText='position:fixed;left:max(10px,env(safe-area-inset-left));bottom:max(10px,env(safe-area-inset-bottom));z-index:55;background:#0b4f8a;color:#fff;font:800 15px/1 system-ui,sans-serif;padding:10px 14px;border-radius:999px;text-decoration:none;box-shadow:0 4px 12px rgba(0,0,0,.25);opacity:.92';document.body.appendChild(b)}}catch(e){}
 {const order=[];const all=S.slice();const byT=t=>{const x=all.find(s=>s.t===t);if(!x)throw new Error('Falta sesión: '+t);return x};
  (A.units||[['',all.map(s=>s.t)]]).forEach(([u,ts])=>{const us=ts.map(byT);us.forEach(s=>{s.u=u;order.push(s)});
    if(u&&us.length>1)order.push({t:L.unitRev+' · '+u.split('·').pop().trim(),es:A.lang==='en'?'Repaso de la unidad':'',u,mix:true,learn:{h:L.unitRevH,v:()=>''},g:us.flatMap(s=>s.g)})});
