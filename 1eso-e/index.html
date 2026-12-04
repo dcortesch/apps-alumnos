@@ -1226,6 +1226,8 @@ APP.init=async()=>{let d=null;try{d=await VAULT.open('./','e1-token')}catch(e){}
 // ===== Motor de la aplicación (interfaz) =====
 function BOOT(){
 const A=window.APP, S=A.sessions, L=A.txt, $=s=>document.querySelector(s), app=$('#app');
+// botón para volver a la lista de alumnos (si se abrió desde un lanzador)
+try{const lm=location.hash.match(/[#&]l=([\w-]+)/);if(lm)sessionStorage.setItem('mm-lanz',lm[1]);const lz=sessionStorage.getItem('mm-lanz');if(lz&&!document.getElementById('mmlz')){const b=document.createElement('a');b.id='mmlz';b.href=lz==='raiz'?'../':'../'+lz+'/';b.textContent='👥 Lista';b.setAttribute('aria-label','Volver a la lista de alumnos');b.style.cssText='position:fixed;left:max(10px,env(safe-area-inset-left));bottom:max(10px,env(safe-area-inset-bottom));z-index:55;background:#0b4f8a;color:#fff;font:800 15px/1 system-ui,sans-serif;padding:10px 14px;border-radius:999px;text-decoration:none;box-shadow:0 4px 12px rgba(0,0,0,.25);opacity:.92';document.body.appendChild(b)}}catch(e){}
 {const order=[];const all=S.slice();const byT=t=>{const x=all.find(s=>s.t===t);if(!x)throw new Error('Falta sesión: '+t);return x};
  (A.units||[['',all.map(s=>s.t)]]).forEach(([u,ts])=>{const us=ts.map(byT);us.forEach(s=>{s.u=u;order.push(s)});
    if(u&&us.length>1)order.push({t:L.unitRev+' · '+u.split('·').pop().trim(),es:A.lang==='en'?'Repaso de la unidad':'',u,mix:true,learn:{h:L.unitRevH,v:()=>''},g:us.flatMap(s=>s.g)})});
@@ -1302,7 +1304,7 @@ function home(){
   const B=s=>store.best[s.t]||0;const tot=S.reduce((a,s)=>a+B(s),0),done=S.filter(s=>store.pct[s.t]!=null).length,d=day(),str=streak();let lastU=null;
   let nextI=S.findIndex(s=>store.pct[s.t]==null&&!isLocked(s));if(nextI<0)nextI=Math.max(0,S.findIndex(s=>!isLocked(s)));
   app.innerHTML=`<header class="hero band"><div class="hero-t"><p class="kick">${esc(A.sub)}</p>${A.photo?`<img class="hph" src="${A.photo}" alt="">`:''}<h1 class="${WHO.length>18?'long':''}">${esc(WHO)}</h1>${WHO!==A.name?`<p class="kick">${L.usingApp} ${esc(A.name)}</p>`:''}
-   <p class="lead">${L.hello}</p><div class="row l"><button class="cta big" id="cont">${L.continue} · ${nextI+1}</button>${A.game?`<button class="cta big reto" id="reto">⚡ Reto relámpago</button>`:''}${endBtn()}</div>${A.game?gameBox():''}</div>
+   <p class="lead">${L.hello}</p><div class="row l"><button class="cta big" id="cont">${L.continue} · ${nextI+1}</button>${A.game?`<button class="cta big reto" id="reto">⚡ Reto relámpago</button>`:''}${A.crono?`<button class="cta big reto crb" id="crb">⏱ ${T_('Contrarreloj','Time trial')}</button>`:''}${endBtn()}</div>${A.game?gameBox():''}</div>
    <div class="hero-v">${A.hero(done/S.length)}</div></header>
    <section class="band stats"><div class="kpi"><b>${pc(done,S.length)} %</b><span>${L.kCourse}</span><i class="bar"><i style="width:${pc(done,S.length)}%"></i></i></div>
     <div class="kpi"><b>${tot}</b><span>${L.kStars} / ${S.length*3}</span></div>
@@ -1312,7 +1314,7 @@ function home(){
    <main class="band"><h2>${L.sessions}</h2>${S.map((s,i)=>{let h='';if(s.u!==lastU){const us=unitStats(s.u);h=(lastU!==null?'</div>':'')+`<div class="unith ${isLocked(s)?'locked':''}"><h3 class="unit">${isLocked(s)?'🔒 ':''}${esc(s.u||'')} ${A.game?medal(s.u):''}</h3><span class="up">${isLocked(s)?'Se abrirá pronto':`${us.done}/${us.n} · ${us.st}★${us.done?` · ${us.av} %`:''}`}</span><i class="bar"><i style="width:${pc(us.done,us.n)}%"></i></i></div><div class="grid">`;lastU=s.u}
      const p=store.pct[s.t];return h+`<button class="ses ${s.mix?'rev':''} ${store.pct[s.t]!=null?'done':''} ${isLocked(s)?'lock':''}" data-i="${i}" ${isLocked(s)?'aria-disabled="true"':''} style="--c:${s.mix?'#0f172a':PAL[i%8]}"><span class="n">${isLocked(s)?'🔒':s.mix?'★':i+1}</span><span class="tt">${esc(s.t)}${s.es?`<i>${esc(s.es)}</i>`:''}</span><span class="ss">${stars(B(s))}${p!=null?`<em>${p} %</em>`:''}</span></button>`}).join('')}</div></main>
    <footer class="band foot"><button class="ghost" id="who">${A.cover?'Portada':L.changeWho}</button><span class="small">${store.outbox.length?`${L.pending}: ${store.outbox.length}`:''}</span><button class="ghost" id="prof">${L.teacher}</button></footer>`;
-  $('#who').onclick=whoScreen;app.querySelectorAll('.ses').forEach(b=>b.onclick=()=>{if(b.classList.contains('lock')){toast('🔒 Esta unidad todavía está cerrada. Tu profe la abrirá cuando lleguemos en clase.');return}learn(+b.dataset.i)});$('#cont').onclick=()=>learn(nextI);bindEnd();{const r=$('#reto');if(r)r.onclick=reto}
+  $('#who').onclick=whoScreen;app.querySelectorAll('.ses').forEach(b=>b.onclick=()=>{if(b.classList.contains('lock')){toast('🔒 Esta unidad todavía está cerrada. Tu profe la abrirá cuando lleguemos en clase.');return}learn(+b.dataset.i)});$('#cont').onclick=()=>learn(nextI);bindEnd();{const r=$('#reto');if(r)r.onclick=reto;const c=$('#crb');if(c)c.onclick=crono}if(A.afterHome)try{A.afterHome({home,toast,beep,confetti})}catch(e){console.error(e)}
   // panel del profesor: tocar 3 veces seguidas
   const pb=$('#prof');let taps=0,tm;pb.onclick=()=>{taps++;clearTimeout(tm);tm=setTimeout(()=>{taps=0},1200);if(taps>=3){taps=0;teacher()}else pb.textContent=L.holdTeacher+' ('+taps+'/3)'};
   window.scrollTo(0,0)}
@@ -1473,7 +1475,7 @@ function teacher(){const d=document.createElement('div');d.className='modal';
 
 // ---------- Unidades bloqueadas (las abre el profesor en config.json) ----------
 const UN=(A.units||[]).map(u=>u[0]);
-function isLocked(s){if(!A.locks||!s)return false;const n=A.unlocked||99,i=UN.indexOf(s.u);return i<0?n<UN.length:i>=n}
+function isLocked(s){if(!A.locks||!s||s.free)return false;const n=A.unlocked||99,i=UN.indexOf(s.u);return i<0?n<UN.length:i>=n}
 function toast(m){const t=document.createElement('div');t.className='toast';t.innerHTML=m;document.body.appendChild(t);setTimeout(()=>t.remove(),2800)}
 // ---------- Juego: puntos, niveles y medallas ----------
 const LVN=['Aprendiz','Explorador/a','Calculista','Detective de números','Maestro/a de las cuentas','Genio de las mates','Crack Moto-Mates','Leyenda del Peñón'];
@@ -1527,13 +1529,34 @@ function reto(){if(Q&&!Q.saved)savePartial();Q=null;const pool=S.filter(s=>!s.mi
     app.innerHTML=`<section class="band endb"><div class="card end" style="--c:#f59e0b"><p class="tag">⚡ Reto relámpago</p><h2>${rec?'¡Nuevo récord!':ok>=5?'¡Muy rápido!':'¡Buen intento!'}</h2><p class="sc"><b>${ok}</b> aciertos de ${n} en ${DUR} segundos</p><p>Tu récord: <b>${best}</b></p>
      <div class="row c"><button class="ghost big" id="again">Otra vez</button><button class="cta big" id="hm">${L.menu}</button></div></div></section>`;if(rec||ok>=5)confetti(60);$('#again').onclick=reto;$('#hm').onclick=home}
   tm=setInterval(()=>{const left=Math.max(0,DUR-Math.round((Date.now()-t0)/1000));const e=$('#rtm');if(e)e.textContent=left+' s';if(left<=0)end()},500);draw()}
+
+// ---------- Contrarreloj: 10 preguntas, gana quien tarde menos (fallo = +10 s) ----------
+function crono(){if(Q&&!Q.saved)savePartial();Q=null;const pool=S.filter(s=>!s.mix&&!isLocked(s)&&!s.combo).flatMap(s=>s.g.map(g=>[s,g]));if(!pool.length)return;
+  const N=10,PEN=10,t0=Date.now();let ok=0,n=0,pen=0,cur=null,inp='',tm=null,over=false;const wrong=[];const el=()=>Math.round((Date.now()-t0)/1000)+pen;
+  const pickQ=()=>{for(let k=0;k<60;k++){const[s,g]=pick(pool);const q=g();if(q&&(q.type==='mc'||q.type==='num'))return q}return null};
+  function draw(){if(n>=N){end();return}cur=pickQ();inp='';if(!cur){end();return}
+    app.innerHTML=`<div class="top band"><button class="icon" id="hm">${ico.back}</button><h2>⏱ ${T_('Contrarreloj','Time trial')}</h2><span class="cnt" id="rtm">${el()} s</span><span class="cnt">${n+1}/${N}</span></div>
+     <section class="band"><div class="card qcard" style="--c:#0ea5e9"><p class="qt">${cur.q}</p>${cur.vis?`<div class="visbox">${cur.vis}</div>`:''}<div id="rz"></div><div id="fb" class="fb" hidden></div></div></section>`;
+    const z=$('#rz');$('#hm').onclick=()=>{clearInterval(tm);home()};
+    if(cur.type==='mc'){z.innerHTML=`<div class="opts ${cur.opts.length<=3?'o3':''}">${cur.opts.map(o=>`<button class="opt" data-v="${esc(o)}">${showFr(String(o))}</button>`).join('')}</div>`;z.querySelectorAll('.opt').forEach(b=>b.onclick=()=>answer(b.dataset.v,b))}
+    else{z.innerHTML=`<div class="disp" id="disp">&nbsp;</div><div class="pad">${A.keys.map(k=>`<button class="key ${k==='⌫'?'del':''}" data-k="${k}">${k}</button>`).join('')}</div><div class="row c"><button class="cta big" id="rok">${L.check}</button></div>`;
+      z.querySelectorAll('.key').forEach(b=>b.onclick=()=>{const k=b.dataset.k;if(k==='⌫')inp=inp.slice(0,-1);else if(k==='−')inp=inp.startsWith('-')?inp.slice(1):'-'+inp;else if(inp.length<10)inp+=k;$('#disp').textContent=inp.replace('-','−')||' '});
+      $('#rok').onclick=()=>{if(inp!=='')answer(inp)}}}
+  let busy=false;function answer(v,btn){if(over||busy)return;busy=true;n++;const q=cur;let good;if(q.type==='mc')good=String(v)===String(q.ans);else{const a=num(v),b=typeof q.ans==='number'?q.ans:num(q.ans);good=isFinite(a)&&Math.abs(a-b)<1e-9}
+    beep(good);if(good){ok++;addXP(5);if(btn)btn.classList.add('good');fb('ok','<b>'+pick(L.praise)+'</b>');setTimeout(()=>{busy=false;draw()},450)}
+    else{pen+=PEN;wrong.push(strip(q.q)+' → '+q.ans);if(btn)btn.classList.add('bad');fb('no',`${T_('Era','It was')} <b>${showFr(String(q.ans))}</b> · +${PEN} s`);setTimeout(()=>{busy=false;draw()},1500)}}
+  function end(){over=true;clearInterval(tm);const tt=el(),old=store.crono||0,rec=ok===N&&(!old||tt<old);if(rec)store.crono=tt;
+    const r={t:'⏱ Contrarreloj',u:'Reto',d:new Date(t0).toISOString(),dur:Math.round((Date.now()-t0)/1000),n,sc:ok,p:pc(ok,n||1),ok1:ok,h:0,w:wrong.slice(0,10),partial:false,tt};store.log.unshift(r);const dd=day();dd.a+=n;dd.c+=ok;dd.s+=r.dur;save();autoSend();
+    app.innerHTML=`<section class="band endb"><div class="card end" style="--c:#0ea5e9"><p class="tag">⏱ ${T_('Contrarreloj','Time trial')}</p><h2>${rec?T_('¡Nuevo récord!','New record!'):ok===N?T_('¡Pleno!','Perfect!'):T_('¡Sigue entrenando!','Keep training!')}</h2><p class="sc"><b>${tt} s</b> · ${ok}/${N} ${T_('aciertos','correct')}</p><p class="small">${T_('Cada fallo suma','Each mistake adds')} ${PEN} s · ${T_('el récord cuenta con 10/10','records need 10/10')}</p><p>${T_('Tu récord','Your record')}: <b>${store.crono?store.crono+' s':'—'}</b></p>
+     <div class="row c"><button class="ghost big" id="again">${T_('Otra vez','Again')}</button><button class="cta big" id="hm">${L.menu}</button></div></div></section>`;if(rec)confetti(60);$('#again').onclick=crono;$('#hm').onclick=home}
+  tm=setInterval(()=>{const e=$('#rtm');if(e)e.textContent=el()+' s'},500);draw()}
 // ---------- Portada personal ----------
 function cover(){if(Q&&!Q.saved)savePartial();const nm=A.fullName||A.name;const ini=nm.split(' ').filter(Boolean).slice(0,2).map(w=>w[0]).join('');
   const sym=['π','√','÷','×','½','∑','%','x²','∞','=','+','¾','△','7','3'];
   app.innerHTML=`<section class="cover">${A.coverImg?`<img class="cvbg" src="${A.coverImg}" alt="">`:''}<div class="cvshade"></div><div class="cvmath" aria-hidden="true">${sym.map((c,i)=>`<i style="left:${(i*37)%92+3}%;top:${(i*53)%80+6}%;animation-delay:${(i%7)*.6}s;font-size:${28+(i*13)%40}px">${c}</i>`).join('')}</div>
    <div class="cvcard"><div class="cvph">${A.photo?`<img src="${A.photo}" alt="Foto de ${esc(nm)}">`:`<span>${esc(ini)}</span>`}</div>
     <p class="cvk">${esc(A.sub)}</p><h1 class="cvn">${esc(nm)}</h1>${A.group?`<p class="cvg">${esc(A.group)} · IES Tolosa · La Línea</p>`:''}
-    ${A.courses?`<p class="cvq">${A.coursesQ||T_('¿Qué quieres repasar hoy?','What do you want to practise today?')}</p><div class="cvcs">${A.courses.map(c=>`<button class="cvc${c[0]===A.course&&A.skipCover?' on':''}" data-c="${c[0]}" style="--c:${c[3]}"><b>${esc(c[1])}</b><span>${esc(c[2])}</span></button>`).join('')}</div>`:`<button class="cta huge" id="go">${T_('¡Empieza! ▶','Start! ▶')}</button>`}<p class="cvf">MOTO-MATES · David Cortés Chaparro</p></div></section>`;
+    ${A.courses?`<p class="cvq">${A.coursesQ||T_('¿Qué quieres repasar hoy?','What do you want to practise today?')}</p><div class="cvcs">${A.courses.map(c=>`<button class="cvc${c[0]===A.course&&A.skipCover?' on':''}" data-c="${c[0]}" style="--c:${c[3]}"><b>${esc(c[1])}</b><span>${esc(c[2])}</span></button>`).join('')}</div>`:`<button class="cta huge" id="go">${T_('¡Empieza! ▶','Start! ▶')}</button>`}<p class="cvf">MOTO-MATES · David Cortés Chaparro</p></div>${A.coverCredit?`<p class="cvcr">${A.coverCredit}</p>`:''}</section>`;if(A.afterCover)try{A.afterCover({home,toast,beep})}catch(e){console.error(e)}
   if(A.courses)app.querySelectorAll('.cvc').forEach(b=>b.onclick=()=>{beep(true);if(b.dataset.c===A.course&&A.skipCover){home();return}try{sessionStorage.setItem(A.courseKey,b.dataset.c)}catch(e){}location.reload()});
   else $('#go').onclick=()=>{beep(true);home()};window.scrollTo(0,0)}
 // ---------- ¿Quién eres? ----------
