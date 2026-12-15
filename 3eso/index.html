@@ -2213,4 +2213,11 @@ if(A.cover){login(A.name);store.opens=(store.opens||0)+1;store.lastOpen=new Date
 }
 (window.APP.init?Promise.resolve().then(()=>window.APP.init()):Promise.resolve()).then(()=>BOOT(),e=>{console.error(e)});
 
-</script><script>if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{})</script></body></html>
+</script><script>if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{})</script><script>// ===== Raíces con vínculo (estilo LaTeX) =====
+(()=>{const st=document.createElement('style');st.textContent='.mrad{white-space:nowrap;display:inline-flex;align-items:baseline}.mrad .rs{font-size:1.08em;margin-right:-.04em}.mrad .rdc{border-top:.075em solid currentColor;padding:.06em .12em 0 .1em;line-height:1.1}';document.head.appendChild(st);
+const RX=/√(\((?:[^()]|\([^()]*\))*\)|[0-9]+(?:[.,][0-9]+)?|[a-zA-Z](?![a-zA-Z]))/g;
+function fix(root){const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:n=>n.nodeValue.includes('√')&&!(n.parentNode&&n.parentNode.closest&&n.parentNode.closest('.rad,.mrad,script,style,textarea,input,svg'))?1:3});const ns=[];while(w.nextNode())ns.push(w.currentNode);
+for(const n of ns){const s=n.nodeValue;if(!RX.test(s)){RX.lastIndex=0;continue}RX.lastIndex=0;const f=document.createDocumentFragment();let i=0,m;while((m=RX.exec(s))){if(m.index>i)f.appendChild(document.createTextNode(s.slice(i,m.index)));let a=m[1];if(a[0]==='('&&a.endsWith(')'))a=a.slice(1,-1);const sp=document.createElement('span');sp.className='mrad';sp.innerHTML='<span class="rs">√</span><span class="rdc"></span>';sp.lastChild.textContent=a;f.appendChild(sp);i=m.index+m[0].length}if(i<s.length)f.appendChild(document.createTextNode(s.slice(i)));n.parentNode.replaceChild(f,n)}}
+const go=()=>{fix(document.body);new MutationObserver(ms=>{for(const m of ms)for(const x of m.addedNodes){if(x.nodeType===1)fix(x);else if(x.nodeType===3&&x.parentNode)fix(x.parentNode)}}).observe(document.body,{childList:true,subtree:true,characterData:false})};
+if(document.body)go();else document.addEventListener('DOMContentLoaded',go)})();
+</script></body></html>
